@@ -3648,6 +3648,9 @@ async function loadSubscriptions(options = {}) {
             await markPending(['snapshot']);
         }
 
+        // Invalidate subscription labels cache in main world to reflect refreshed subscriptions
+        window.postMessage({ type: 'YT_COMMANDER_SUBS_RESET' }, '*');
+
         if (shouldUpdateStatus) {
             setStatus(`Loaded ${channels.length} channels.`, 'success');
         }
