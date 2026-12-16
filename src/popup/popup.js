@@ -3145,33 +3145,72 @@ async function handleFileImport(event) {
 
 /**
  * Seed missing watched IDs from file to local IndexedDB + Cloudflare D1.
+/**
+ * Parse IDs from textarea content (one ID per line).
+ * @param {string} text
+ * @returns {string[]}
  */
+function parseIdsFromTextarea(text) {
+    const rawLines = String(text || '').replace(/^﻿/, '').split(/\r?\n/);
+    const collected = [];
+
+    rawLines.forEach((line) => {
+        const trimmedLine = typeof line === 'string' ? line.trim() : '';
+        if (!trimmedLine) {
+            return;
+        }
+        // Try to extract video ID from the line
+        const videoId = extractVideoIdFromText(trimmedLine);
+        if (videoId) {
+            collected.push(videoId);
+        }
+    });
+
+    return normalizeVideoIdList(collected);
+}
+
 async function seedHistoryToLocalAndCloudflare() {
     const button = document.getElementById('seedHistoryLocalCloudflare');
     const fileInput = document.getElementById('historySeedFileInput');
-    const file = fileInput?.files?.[0];
+    const textarea = document.getElementById('historySeedIdsTextarea');
+    const textareaContent = textarea?.value || '';
 
-    if (!button || !fileInput) {
+    if (!button) {
         return;
     }
 
-    if (!file) {
-        showStatus('Choose a TXT or CSV file first', 'error');
-        return;
-    }
-
+    // Define initial label early for use in early returns
     const initialLabel = button.textContent;
+
+    let videoIds = [];
+
+    // Priority: file input first, then textarea
+    if (fileInput?.files?.[0]) {
+        const file = fileInput?.files?.[0];
+        try {
+            const content = await readFileText(file);
+            videoIds = parseWatchedVideoIdsFromFileText(content, file.name);
+        } catch (error) {
+            showStatus(error?.message || 'Failed to read file', 'error');
+            button.disabled = false;
+            button.textContent = initialLabel;
+            return;
+        }
+    } else if (textareaContent) {
+        videoIds = parseIdsFromTextarea(textareaContent);
+    }
+
+    if (videoIds.length === 0) {
+        showStatus('No valid video IDs found', 'error');
+        button.disabled = false;
+        button.textContent = initialLabel;
+        return;
+    }
+
     button.disabled = true;
     button.textContent = 'Seeding...';
 
     try {
-        const content = await readFileText(file);
-        const videoIds = parseWatchedVideoIdsFromFileText(content, file.name);
-
-        if (videoIds.length === 0) {
-            throw new Error('No valid video IDs found in selected file');
-        }
-
         const [activeTab] = await chrome.tabs.query({
             active: true,
             currentWindow: true,
@@ -3573,6 +3612,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const selected = historySeedFileInput.files?.[0];
             if (selected) {
                 showStatus(`Ready to seed: ${selected.name}`, 'info');
+            }
+        });
+    }
+    const historySeedTextarea = document.getElementById('historySeedIdsTextarea');
+    if (historySeedTextarea) {
+        historySeedTextarea.addEventListener('change', () => {
+            const textarea = historySeedTextarea;
+            const content = textarea.value.trim();
+            if (content) {
+                showStatus(`Ready to seed ${content.split('\n').length} IDs`, 'info');
             }
         });
     }

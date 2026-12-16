@@ -1254,6 +1254,10 @@ npx wrangler d1 execute YOUR_DB --file=youtube-watched-history-d1.sql
                 <div class="setting-label" style="margin-bottom: 6px;">TXT/CSV file</div>
                 <input type="file" id="historySeedFileInput" class="setting-input setting-input-wide" accept=".txt,.csv,text/plain,text/csv">
             </div>
+            <div class="setting-row" style="display: block; margin-top: 12px;">
+                <div class="setting-label" style="margin-bottom: 6px;">Or paste IDs</div>
+                <textarea id="historySeedIdsTextarea" class="setting-input setting-input-wide" rows="4" style="min-height: 80px; width: 100%; font-family: inherit; font-size: 14px; line-height: 1.5; padding: 8px 12px; border: 1px solid var(--ytc-v2-border); background: linear-gradient(180deg, #1a1d24 0%, #141720 100%); color: var(--ytc-v2-cyan); border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), inset 0 2px 4px rgba(0,0,0,0.15); resize: vertical;"></textarea>
+            </div>
             <div style="margin-top: 10px;">
                 <button class="btn" id="seedHistoryLocalCloudflare" style="width:100%;">Seed Missing IDs</button>
             </div>
