@@ -195,7 +195,8 @@ async function initializeModules() {
             import('./watchedHistory.js').catch(e => { logger.warn('Failed to import watchedHistory:', e); throw e; }),
             import('./hideSubscribedVideos.js').catch(e => { logger.warn('Failed to import hideSubscribedVideos:', e); throw e; }),
             import('./subscriptionManager.js').catch(e => { logger.warn('Failed to import subscriptionManager:', e); throw e; }),
-            import('./miniGuidePlaylistButton.js').catch(e => { logger.warn('Failed to import miniGuidePlaylistButton:', e); throw e; })
+            import('./miniGuidePlaylistButton.js').catch(e => { logger.warn('Failed to import miniGuidePlaylistButton:', e); throw e; }),
+            import('./addToWatchLater.js').catch(e => { logger.warn('Failed to import addToWatchLater:', e); throw e; })
         ]);
         
         // Initialize successfully imported modules
@@ -204,8 +205,8 @@ async function initializeModules() {
         modules.forEach((result, index) => {
             if (result.status === 'fulfilled') {
                 const moduleNames = [
-                    'seekControls', 
-                    'scrollToTop', 
+                    'seekControls',
+                    'scrollToTop',
                     'shortsCounter',
                     'shortsUploadAge',
                     'shortsProgressBar',
@@ -219,7 +220,8 @@ async function initializeModules() {
                     'watchedHistory',
                     'hideSubscribedVideos',
                     'subscriptionManager',
-                    'miniGuidePlaylistButton'
+                    'miniGuidePlaylistButton',
+                    'addToWatchLater'
                 ];
                 const moduleName = moduleNames[index];
                 
@@ -247,14 +249,16 @@ async function initializeModules() {
                 if (module.initHideSubscribedVideos) initPromises.push(module.initHideSubscribedVideos());
                 if (module.initSubscriptionManager) initPromises.push(module.initSubscriptionManager());
                 if (module.initMiniGuidePlaylistButton) initPromises.push(module.initMiniGuidePlaylistButton());
+                if (module.initAddToWatchLater) initPromises.push(module.initAddToWatchLater());
             } else {
                 logger.error(`Failed to load module:`, result.reason);
                 const moduleNames = [
-                    'seekControls', 
-                    'scrollToTop', 
+                    'seekControls',
+                    'scrollToTop',
                     'shortsCounter',
                     'shortsUploadAge',
                     'shortsProgressBar',
+                    'shortsVolumeShortcuts',
                     'videoRotation',
                     'windowedFullscreen',
                     'openVideoTab',
@@ -264,7 +268,8 @@ async function initializeModules() {
                     'watchedHistory',
                     'hideSubscribedVideos',
                     'subscriptionManager',
-                    'miniGuidePlaylistButton'
+                    'miniGuidePlaylistButton',
+                    'addToWatchLater'
                 ];
                 const failedName = moduleNames[index];
             }

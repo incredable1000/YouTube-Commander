@@ -2793,6 +2793,7 @@ async function addVideosToSinglePlaylist(playlistId, videoIds, config, options =
         const payload = {
             context: config.context,
             playlistId,
+            excludeWatchLater: false,
             actions: batch.map((videoId) => ({
                 action: 'ACTION_ADD_VIDEO',
                 addedVideoId: videoId
