@@ -177,10 +177,11 @@ function requestSubscriptionSyncIdentity() {
 async function initializeModules() {
     try {
         logger.info('Initializing isolated world modules');
-        
+
         // Import modules dynamically to handle dependencies
+        // seekControls disabled — commenting out to remove seek buttons/keyboard shortcuts
+        // import('./seekControls.js').catch(e => { logger.warn('Failed to import seekControls:', e); throw e; }),
         const modules = await Promise.allSettled([
-            import('./seekControls.js').catch(e => { logger.warn('Failed to import seekControls:', e); throw e; }),
             import('./scrollToTop.js').catch(e => { logger.warn('Failed to import scrollToTop:', e); throw e; }),
             import('./shortsCounter.js').catch(e => { logger.warn('Failed to import shortsCounter:', e); throw e; }),
             import('./shortsUploadAge.js').catch(e => { logger.warn('Failed to import shortsUploadAge:', e); throw e; }),
@@ -335,12 +336,12 @@ function sendAudioSettingsToMainWorld() {
 
 // Update module settings
 function updateModuleSettings() {
-    // Update seek controls settings
-    const seekModule = moduleInstances['seekControls'];
-    if (seekModule && seekModule.updateSettings) {
-        seekModule.updateSettings(currentSettings);
-    }
-    
+    // Seek controls are disabled — no settings to update
+    // const seekModule = moduleInstances['seekControls'];
+    // if (seekModule && seekModule.updateSettings) {
+    //     seekModule.updateSettings(currentSettings);
+    // }
+
     // Update quality controls settings
     const qualityModule = moduleInstances['qualityControlsWrapper'];
     if (qualityModule && qualityModule.updateSettings) {
@@ -369,7 +370,7 @@ function updateModuleSettings() {
     if (hideSubscribedModule && hideSubscribedModule.updateSettings) {
         hideSubscribedModule.updateSettings(currentSettings);
     }
-    
+
     // Add other modules here as needed
     logger.debug('Module settings updated');
 }
